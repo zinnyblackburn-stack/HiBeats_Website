@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Here Your Talent Counts — Demo</title>
+
+<!-- Simple stylish font (Montserrat) -->
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500;700&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg:#120022;            /* deep purple */
+    --accent:#6f3ad6;        /* bright purple */
+    --muted:#b89ff7;
+    --glass: rgba(255,255,255,0.06);
+    --white: #ffffff;
+    --max-width: 1200px;
+    --transition: 600ms cubic-bezier(.22,.9,.37,1);
+  }
+  html,body{
+    height:100%;
+    margin:0;
+    font-family: "Montserrat", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    background: linear-gradient(180deg,var(--bg), #1d0738 60%);
+    color:var(--white);
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    overflow:hidden; /* fullpage controlled by JS */
+  }
+
+  /* Layout */
+  .app {
+    height:100%;
+    width:100%;
+    position:relative;
+  }
+
+  .sections {
+    height:100%;
+    width:100%;
+    transition: transform var(--transition);
+    will-change: transform;
+  }
+
+  section {
+    height:100%;
+    min-height:100vh;
+    width:100%;
+    box-sizing:border-box;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding: 40px;
+  }
+
+  .container {
+    width:100%;
+    max-width:var(--max-width);
+    margin:0 auto;
+    box-sizing:border-box;
+  }
+
+  /* NAV (small top right) */
+  .nav {
+    position:fixed;
+    right:20px;
+    top:18px;
+    z-index:50;
+    display:flex;
+    gap:10px;
+  }
+  .dot {
+    width:10px;height:10px;border-radius:50%;
+    background:transparent;border:1px solid rgba(255,255,255,0.12);
+    transition: all 220ms ease;
+  }
+  .dot.active{
+    transform:scale(1.35);
+    background: linear-gradient(90deg,var(--accent),var(--muted));
+    box-shadow:0 6px 18px rgba(111,58,214,0.35);
+    border: none;
+  }
+
+  /* =========== Slide 1: hero =========== */
+  .hero {
+    position:relative;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    flex-direction:column;
+    gap:28px;
+    width:100%;
+  }
+
+  /* animated heading — we split letters into spans */
+  .headline {
+    display:inline-block;
+    line-height:1;
+    font-weight:700;
+    letter-spacing: 0.03em;
+    color: var(--white);
+    font-size: clamp(28px, 6.2vw, 84px);
+    text-transform: lowercase;
+    position:relative;
+    z-index:10;
+  }
+
+  .headline .char {
+    display:inline-block;
+    transform: translateX(-100%) rotate(-3deg);
+    opacity:0;
+    filter: drop-shadow(0 6px 12px rgba(0,0,0,0.45));
+  }
+
+  /* animation keyframes for each char */
+  @keyframes slideIn {
+    0% { transform: translateX(-110%) rotate(-4deg); opacity:0; }
+    60% { transform: translateX(6%) rotate(2deg); opacity:1; }
+    100% { transform: translateX(0) rotate(0deg); opacity:1; }
+  }
+
+  /* subtle pulse glow behind heading */
+  .hero .glow {
+    position:absolute;
+    width:70%;
+    max-width:900px;
+    height:260px;
+    background: radial-gradient(closest-side, rgba(111,58,214,0.16), transparent 60%);
+    z-index:0;
+    top: calc(50% - 120px);
+    left:50%;
+    transform:translateX(-50%);
+    filter: blur(36px);
+    pointer-events:none;
+  }
+
+  /* CTA small subheading */
+  .sub {
+    color: var(--muted);
+    font-weight:500;
+    font-size: clamp(14px, 1.6vw, 18px);
+    letter-spacing:0.02em;
+    z-index:10;
+  }
+
+  /* =========== Slide 2: stats =========== */
+  .stats {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:100%;
+    gap:20px;
+  }
+  .stats .panel {
+    background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+    border-radius:12px;
+    padding:22px 28px;
+    min-width:220px;
+    text-align:center;
+    backdrop-filter: blur(6px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+  }
+  .stats .num {
+    font-size: clamp(20px, 3.4vw, 36px);
+    font-weight:700;
+    color: var(--accent);
+  }
+  .stats .label {
+    color: #ddd;
+    font-size:14px;
+    margin-top:6px;
+  }
+
+  /* small hint to swipe */
+  .swipe-hint {
+    position: absolute;
+    bottom: 28px;
+    left:50%;
+    transform: translateX(-50%);
+    font-size:13px;
+    color: rgba(255,255,255,0.6);
+    z-index:20;
+  }
+
+  /* =========== Slide 3: types of profile =========== */
+  .profiles {
+    display:grid;
+    grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+    gap:18px;
+    width:100%;
+  }
+  .profile-card {
+    background: var(--glass);
+    border-radius:14px;
+    padding:18px;
+    min-height:120px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+  }
+  .profile-card h3 {
+    margin:0;
+    font-size:18px;
+    color:var(--white);
+  }
+  .profile-card p { margin:0; color:#dcd6ff; font-size:14px; opacity:0.95; }
+
+  /* responsive tweaks */
+  @media (max-width:720px){
+    .stats { flex-direction:column; gap:14px; padding: 0 10px; }
+    .hero .glow { height:160px; top: calc(50% - 80px); }
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="nav" id="nav">
+    <div class="dot active" data-index="0"></div>
+    <div class="dot" data-index="1"></div>
+    <div class="dot" data-index="2"></div>
+  </div>
+
+  <div class="sections" id="sections">
+    <!-- Slide 0: Hero -->
+    <section class="hero" data-index="0" aria-label="hero">
+      <div class="container">
+        <div class="glow" aria-hidden="true"></div>
+
+        <!-- heading: each letter made a span.char -->
+        <div class="headline" id="headline" aria-hidden="false"></div>
+
+        <div class="sub">discover opportunities, showcase your craft</div>
+      </div>
+      <div class="swipe-hint">Swipe / Scroll to explore ↓</div>
+    </section>
+
+    <!-- Slide 1: Stats -->
+    <section class="stats-section" data-index="1" aria-label="stats">
+      <div class="container">
+        <div class="stats" role="list">
+          <div class="panel" role="listitem">
+            <div class="num">+10.000</div>
+            <div class="label">job offers</div>
+          </div>
+          <div class="panel" role="listitem">
+            <div class="num">+45.000</div>
+            <div class="label">users</div>
+          </div>
+          <div class="panel" role="listitem">
+            <div class="num">+170</div>
+            <div class="label">countries</div>
+          </div>
+        </div>
+      </div>
+      <div class="swipe-hint">Swipe / Scroll to explore ↓</div>
+    </section>
+
+    <!-- Slide 2: Types of profile (placeholder original content) -->
+    <section class="profiles-section" data-index="2" aria-label="profiles">
+      <div class="container">
+        <h2 style="margin-top:0; margin-bottom:18px; font-weight:700; color:var(--muted);">Types of Profile</h2>
+
+        <div class="profiles">
+          <div class="profile-card">
+            <h3>Studio Owner</h3>
+            <p>Manage clients, post premium shifts, and hire trusted professionals. Great for businesses looking to scale and manage bookings seamlessly.</p>
+          </div>
+
+          <div class="profile-card">
+            <h3>Freelance Artist</h3>
+            <p>Showcase your portfolio, accept flexible shifts, and build repeat clients across regions. Optimized for discovery and bookings.</p>
+          </div>
+
+          <div class="profile-card">
+            <h3>Apprentice</h3>
+            <p>Gain hands-on experience with scheduled shifts, mentorships, and training resources to accelerate your career in the industry.</p>
+          </div>
+
+          <div class="profile-card">
+            <h3>Event Specialist</h3>
+            <p>Perfect for artists and professionals focusing on one-off events, pop-ups, and festival bookings — filtered visibility, high-impact exposure.</p>
+          </div>
+        </div>
+      </div>
+      <div class="swipe-hint">End of demo — use nav dots or swipe up to return ↑</div>
+    </section>
+  </div>
+</div>
+
+<script>
+/*
+  - Simple fullpage swipe/scroll logic
+  - Letter-split and animate left->right
+  - Keyboard and wheel support
+*/
+
+(function(){
+  const sectionsEl = document.getElementById('sections');
+  const navDots = document.querySelectorAll('.dot');
+  const total = document.querySelectorAll('section').length;
+  let index = 0;
+  let isAnimating = false;
+
+  function goTo(i){
+    if(i < 0) i = 0;
+    if(i >= total) i = total -1;
+    if(i === index) return;
+    index = i;
+    sectionsEl.style.transform = `translateY(-${index * 100}vh)`;
+    updateNav();
+  }
+
+  function updateNav(){
+    navDots.forEach(d => d.classList.remove('active'));
+    const active = document.querySelector(`.dot[data-index="${index}"]`);
+    if(active) active.classList.add('active');
+  }
+
+  // nav dot clicks
+  navDots.forEach(dot => {
+    dot.addEventListener('click', e => {
+      const i = Number(dot.getAttribute('data-index'));
+      goTo(i);
+    });
+  });
+
+  // wheel scroll throttle
+  let wheelTimeout = null;
+  window.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    if(wheelTimeout) return;
+    if(e.deltaY > 0) goTo(index + 1);
+    else goTo(index - 1);
+    wheelTimeout = setTimeout(()=> wheelTimeout = null, 600);
+  }, {passive:false});
+
+  // keyboard
+  window.addEventListener('keydown', (e) => {
+    if(e.key === 'ArrowDown') goTo(index + 1);
+    if(e.key === 'ArrowUp') goTo(index - 1);
+  });
+
+  // touch swipe (vertical)
+  let startY = 0, endY = 0;
+  window.addEventListener('touchstart', (e)=> {
+    startY = e.touches[0].clientY;
+  }, {passive:true});
+  window.addEventListener('touchend', (e)=> {
+    endY = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0].clientY : startY;
+    const diff = startY - endY;
+    if(Math.abs(diff) < 30) return;
+    if(diff > 0) goTo(index + 1);
+    else goTo(index - 1);
+  });
+
+  // Initialize heading animation: split into spans and run staggered CSS animation
+  const headlineEl = document.getElementById('headline');
+  const text = "here your talent counts.";
+  // create spans
+  headlineEl.innerHTML = '';
+  [...text].forEach((ch, i) => {
+    const span = document.createElement('span');
+    span.className = 'char';
+    span.textContent = ch;
+    // stagger using inline style so no JS timeline lib needed
+    span.style.animation = `slideIn 700ms cubic-bezier(.22,.9,.37,1) forwards`;
+    span.style.animationDelay = `${i * 45}ms`;
+    headlineEl.appendChild(span);
+  });
+
+  // optional: re-run animation if user returns to slide 0
+  function animateHeadline(){
+    const chars = headlineEl.querySelectorAll('.char');
+    chars.forEach((c,i)=>{
+      c.style.animation = 'none';
+      // force reflow
+      void c.offsetWidth;
+      c.style.animation = `slideIn 700ms cubic-bezier(.22,.9,.37,1) forwards`;
+      c.style.animationDelay = `${i * 45}ms`;
+    });
+  }
+
+  // run again when returning to first slide
+  const observer = new MutationObserver(()=> {
+    // no-op, we control transitions via goTo
+  });
+
+  // re-run when dot clicked to first slide
+  navDots.forEach(d => d.addEventListener('click', ()=> {
+    if(d.getAttribute('data-index') === '0') setTimeout(animateHeadline, 80);
+  }));
+
+  // if navigating via wheel/keys to first slide, animate
+  window.addEventListener('transitionend', ()=> {
+    if(index === 0) animateHeadline();
+  });
+
+  // expose goTo globally for debugging
+  window.demoGoTo = goTo;
+
+  // (initial set)
+  updateNav();
+})();
+</script>
+</body>
+</html>

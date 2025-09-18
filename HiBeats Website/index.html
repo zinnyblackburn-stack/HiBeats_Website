@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>WHERE YOUR TALENT MATTERS</title>
+
+<!-- Stylish fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Anton&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg:#2a0055; /* lighter purple */
+    --accent:#6f3ad6;
+    --white:#fff;
+    --transition:700ms cubic-bezier(.22,.9,.37,1);
+  }
+  html,body{
+    margin:0;
+    height:100%;
+    font-family:"Montserrat",sans-serif;
+    background:var(--bg);
+    color:var(--white);
+    scroll-snap-type:y mandatory;
+    overflow-y:scroll;
+    overflow-x:hidden;
+    scroll-behavior:smooth;
+  }
+
+  /* === Header === */
+  .header {
+    position:fixed;
+    top:0;left:0;right:0;
+    height:70px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 28px;
+    z-index:100;
+  }
+  .header .logo img { height:42px; display:block; }
+  .header nav {
+    display:flex;
+    align-items:center;
+    gap:22px;
+  }
+  .header nav a,
+  .header nav button {
+    text-decoration:none;
+    color:var(--white);
+    font-weight:500;
+    font-size:15px;
+    background:none;border:none;cursor:pointer;
+  }
+
+  /* Center title in header (slightly bigger on desktop, not bold) */
+  .header-center {
+    position:absolute;
+    left:50%;
+    transform:translateX(-50%);
+    font-size:20px; /* desktop size */
+    font-weight:400; /* NOT bold */
+    color:var(--white);
+    letter-spacing:6px; /* more spacing */
+  }
+  @media(max-width:768px){
+    .header-center{font-size:15px;font-weight:400;}
+  }
+
+  /* === Sections === */
+  section{
+    height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:70px 20px 20px;
+    box-sizing:border-box;
+    position:relative;
+    scroll-snap-align:start;
+  }
+
+  /* Home background with video */
+  section.home {
+    position:relative;
+    overflow:hidden;
+  }
+  .bg-video {
+    position:absolute;
+    top:0;left:0;
+    width:100%;height:100%;
+    object-fit:cover;
+    z-index:0;
+  }
+  .overlay {
+    position:absolute;
+    top:0;left:0;right:0;bottom:0;
+    background:rgba(0,0,0,0.35);
+    z-index:1;
+  }
+
+  /* QR code centered between header and marquee */
+  .qr-overlay {
+    position:absolute;
+    top:40%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    z-index:4;
+    pointer-events:none; /* don't block clicks */
+  }
+  .qr-overlay img{
+    width:250px;
+    max-width:38vw;
+    height:auto;
+    display:block;
+  }
+
+  /* ---------- FIXED MARQUEE (visible instantly + endless) ---------- */
+  .headline-wrapper {
+    position:absolute;
+    bottom:40px;
+    left:0;
+    right:0;
+    z-index:3;
+    overflow:hidden;
+    width:100%;
+    display:flex;
+    align-items:center;
+  }
+  /* track contains two identical blocks so the row is filled from load */
+  .marquee-track {
+    display:flex;
+    width:200%;
+    align-items:center;
+    animation: scrollLeft 40s linear infinite; 
+  }
+  .headline {
+    flex:0 0 50%;               /* half of the 200% track = one full viewport */
+    white-space:nowrap;
+    font-family:'Anton','Impact','Arial Black',sans-serif;
+    font-size:10vw;
+    font-weight:400;
+    height: 200px;
+    text-transform:uppercase;
+    display:inline-block;
+    padding: left 0.2em;
+  }
+  @keyframes scrollLeft {
+    0%   { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+  /* ---------- end marquee ---------- */
+
+  /* Scroll + Download controls */
+  .footer-controls {
+    position:absolute;
+    bottom:10px;
+    left:0;right:0;
+    display:flex;
+    justify-content:space-between;
+    padding:0 20px;
+    font-size:12px;
+    color:var(--white);
+    align-items:center;
+    z-index:3;
+  }
+  .footer-controls .scroll {
+    font-weight:400;
+    display:flex;
+    align-items:center;
+    gap:6px;
+    cursor:pointer;
+  }
+  .footer-controls .scroll .arrow {
+    display:inline-block;
+    animation:bounce 1.5s infinite;
+  }
+  @keyframes bounce {
+    0%,100%{transform:translateY(0);} 50%{transform:translateY(3px);}
+  }
+  .footer-controls .download-btn {
+    background:none;
+    border:1px solid var(--white);
+    color:var(--white);
+    padding:6px 14px;
+    border-radius:6px;
+    font-size:12px;
+    font-weight:400;
+    cursor:pointer;
+  }
+
+  /* Stats section */
+  .stats {
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:20px;
+    width:100%;
+    max-width:1200px;
+  }
+  .stat-box {
+    border-radius:20px;
+    padding:40px 20px;
+    text-align:center;
+    font-size:2rem;
+    font-weight:700;
+  }
+  .stat-box:nth-child(1){ background:gold; color:#000; }
+  .stat-box:nth-child(2){ background:deeppink; }
+  .stat-box:nth-child(3){ background:purple; }
+
+  /* Profile types */
+  .profile {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:40px;
+    flex-wrap:wrap;
+    max-width:1200px;
+    margin:auto;
+  }
+  .profile img{
+    max-width:500px;
+    width:100%;
+    border-radius:20px;
+    animation:fadeInUp 1s ease both;
+  }
+  .profile-text{
+    flex:1;min-width:280px;
+  }
+  .profile-text h2{ font-size:3rem;margin-bottom:16px; font-family:'Anton',sans-serif; text-transform:uppercase; }
+  .profile-text p{ font-size:1.3rem;line-height:1.8; }
+
+  @keyframes fadeInUp{
+    from{opacity:0;transform:translateY(30px);} 
+    to{opacity:1;transform:translateY(0);} 
+  }
+
+  /* Feedback (fixed: all 6 slides work, dots navigate cleanly) */
+  .feedback-section {
+    text-align:center;
+    width:100%;
+    max-width:900px;
+    margin:auto;
+  }
+  .feedback-section h2{
+    font-size:3rem;
+    margin-bottom:30px;
+    font-weight:700;
+  }
+  .feedback-slider { position:relative; overflow:hidden; }
+  .feedback-track{ display:flex; transition:transform 0.6s ease; /* width automatic */ }
+  .feedback-box{
+    flex:0 0 100%;
+    min-width:100%;
+    border-radius:20px;
+    padding:40px;
+    box-sizing:border-box;
+    font-size:1.3rem;
+    line-height:1.8;
+    height:auto;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .feedback-box:nth-child(1){background:#8e44ad;}
+  .feedback-box:nth-child(2){background:#9b59b6;}
+  .feedback-box:nth-child(3){background:#6f3ad6;}
+  .feedback-box:nth-child(4){background:#a569bd;}
+  .feedback-box:nth-child(5){background:#884ea0;}
+  .feedback-box:nth-child(6){background:#7d3c98;}
+  .feedback-dots{ display:flex;justify-content:center;gap:10px;margin-top:20px; }
+  .feedback-dots span{ width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,0.4);cursor:pointer; }
+  .feedback-dots span.active{ background:var(--white); }
+
+  /* Story */
+  .story{
+    max-width:1200px;
+    margin:auto;
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    gap:40px;
+    flex-wrap:wrap;
+    text-align:left;
+  }
+  .story img{ max-width:400px;width:100%;border-radius:20px;align-self:flex-start; }
+  .story-text{ flex:1;min-width:280px; }
+  .story-text h2{ font-size:3rem;margin-bottom:20px;font-family:'Anton',sans-serif;text-transform:uppercase; }
+  .story-text p{ font-size:1.2rem;line-height:1.8; }
+
+  /* Footer */
+  footer{
+    background:#210045;
+    padding:40px;
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    justify-content:space-between;
+    gap:20px;
+    scroll-snap-align:end;
+  }
+  footer .logo img{ height:40px; }
+  footer .links{
+    display:flex;
+    gap:20px;
+    flex-wrap:wrap;
+  }
+  footer button{
+    background:var(--accent);
+    color:var(--white);
+    border:none;
+    border-radius:10px;
+    padding:10px 20px;
+    cursor:pointer;
+    font-weight:600;
+  }
+
+  @media(max-width:768px){
+    .headline { font-size:20vw; }
+    .profile{flex-direction:column;}
+    .profile img{max-width:90%;}
+    .stats{grid-template-columns:1fr;}
+    .header-center{display:none;}
+    .story{flex-direction:column;align-items:center;text-align:center;}
+    .story-text h2{text-align:center;}
+    .qr-overlay img{ width:44vw; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Header -->
+  <div class="header">
+    <div class="logo"><img src="HiBeats_Logo_Gradient.svg" alt="HiBeats Logo"></div>
+    <div class="header-center">ALL IN ONE APP</div>
+    <nav><a href="#">Menu</a></nav>
+  </div>
+
+  <!-- Home -->
+  <section class="home">
+    <video autoplay muted loop playsinline class="bg-video">
+      <source src="hibeatshomepage.mp4" type="video/mp4">
+      Your browser does not support the video tag.
+    </video>
+    <div class="overlay"></div>
+
+    <!-- QR code centered -->
+    <div class="qr-overlay" aria-hidden="true">
+      <img src="QRcode.png" alt="QR Code">
+    </div>
+
+    <!-- Headline marquee (two copies so it's visible immediately) -->
+    <div class="headline-wrapper" aria-hidden="true">
+      <div class="marquee-track" aria-hidden="true">
+        <div class="headline">
+          WHERE YOUR TALENT MATTERS · WHERE YOUR TALENT MATTERS · WHERE YOUR TALENT MATTERS ·
+          WHERE YOUR TALENT MATTERS · WHERE YOUR TALENT MATTERS · WHERE YOUR TALENT MATTERS ·
+          WHERE YOUR TALENT MATTERS · WHERE YOUR TALENT MATTERS ·
+        </div>
+        <div class="headline">
+          WHERE YOUR TALENT MATTERS · WHERE YOUR TALENT MATTERS · WHERE YOUR TALENT MATTERS ·
+          WHERE YOUR TALENT MATTERS · WHERE YOUR TALENT MATTERS · WHERE YOUR TALENT MATTERS ·
+          WHERE YOUR TALENT MATTERS · WHERE YOUR TALENT MATTERS ·
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-controls">
+      <div class="scroll">SCROLL <span class="arrow">↓</span></div>
+      <button class="download-btn">DOWNLOAD</button>
+    </div>
+  </section>
+
+  <!-- Stats -->
+  <section>
+    <div class="stats">
+      <div class="stat-box">+10.000 job offers</div>
+      <div class="stat-box">+45.000 users</div>
+      <div class="stat-box">+170 countries</div>
+    </div>
+
+    <div class="footer-controls">
+      <div class="scroll">SCROLL <span class="arrow">↓</span></div>
+      <button class="download-btn">DOWNLOAD</button>
+    </div>
+  </section>
+
+  <!-- Artist -->
+  <section>
+    <div class="profile">
+      <img src="artistimage.png" alt="Artist">
+      <div class="profile-text">
+        <h2>Artist</h2>
+        <p>Everything you need to stand out, all in one app.
+        Upload your music and photos, discover job opportunities and connect with industry professionals.
+        Use smart metrics to expand your reach, increase your visibility and collaborate with producers near you or anywhere around world.
+        Finding jobs in the music industry has never been easier. 🚀</p>
+      </div>
+    </div>
+
+    <div class="footer-controls">
+      <div class="scroll">SCROLL <span class="arrow">↓</span></div>
+      <button class="download-btn">DOWNLOAD</button>
+    </div>
+  </section>
+
+  <!-- Industry -->
+  <section>
+    <div class="profile">
+      <div class="profile-text">
+        <h2>Industry</h2>
+        <p>Discover new talent and make key connections in seconds.
+        Network globally, connect with artists and professionals near you, and upload your content to gain visibility in the industry.
+        Ready to expand your network and find the next hits? 🌟</p>
+      </div>
+      <img src="industryimage.png" alt="Industry">
+    </div>
+
+    <div class="footer-controls">
+      <div class="scroll">SCROLL <span class="arrow">↓</span></div>
+      <button class="download-btn">DOWNLOAD</button>
+    </div>
+  </section>
+
+  <!-- Explorer -->
+  <section>
+    <div class="profile">
+      <img src="explorerimage.png" alt="Explorer">
+      <div class="profile-text">
+        <h2>Explorer</h2>
+        <p>Discover music without limits and connect with people who share your passion.
+        On HiBeats you can listen to emerging artists without ads, upload your own content and meet interesting people near you.
+        Join the community to make new friends, listen to new music and connect with professionals. 🎧</p>
+      </div>
+    </div>
+
+    <div class="footer-controls">
+      <div class="scroll">SCROLL <span class="arrow">↓</span></div>
+      <button class="download-btn">DOWNLOAD</button>
+    </div>
+  </section>
+
+  <!-- Feedback -->
+  <section>
+    <div class="feedback-section">
+      <h2>Our artists feedback</h2>
+      <div class="feedback-slider">
+        <div class="feedback-track" id="feedbackTrack">
+          <div class="feedback-box">I think it's an excellent app, I already have followers in a few days and I'm happy to share my music with the world, I hope to receive support, I’m an emerging artist. – Yesy Miguelez</div>
+          <div class="feedback-box">This app grants opportunities like no other platform. – Juan A. Mdm</div>
+          <div class="feedback-box">Super excited for the future of this app, the concept is amazing and they're constantly releasing new features! – mrlava.b</div>
+          <div class="feedback-box">One thing I like about this app is the ability to use the map to meet artists. Also being able to have a “making of” section on my tracks. I like this app and recommend it! – Ace346</div>
+          <div class="feedback-box">It's great that there are apps that finally think about the less relevant music artists, it's a great opportunity to grow and network. – Jose_9494</div>
+          <div class="feedback-box">We needed this, thanks! – Elgratiste</div>
+        </div>
+      </div>
+      <div class="feedback-dots" id="feedbackDots" aria-hidden="false"></div>
+    </div>
+
+    <div class="footer-controls">
+      <div class="scroll">SCROLL <span class="arrow">↓</span></div>
+      <button class="download-btn">DOWNLOAD</button>
+    </div>
+  </section>
+
+  <!-- Our Story (LAST - no controls) -->
+  <section>
+    <div class="story">
+      <div class="story-text">
+        <h2>Our story</h2>
+        <p>HiBeats is an app created by Carlota Alcaraz, a Gen Z artist and entrepreneur, who decided to transform the music industry after identifying a major issue while studying in London: existing platforms do not provide enough support or real opportunities for emerging artists. Faced with this reality, Carlota decided to make a change. After finishing her studies, she opened up a company and gave life to HiBeats, which was launched in early 2024.
+        The app was born with a clear mission: to connect artists and music industry professionals globally, help them find job opportunities faster and increase their brand visibility. HiBeats allows talent to speak for itself, regardless of the origin or number of followers of each user. It is an inclusive platform that levels the playing field for everyone.
+        Beyond technology, HiBeats is a community led by young people with solid values: equality, inclusion and support for real talent. Here, it's not the numbers that count, it's what you do and how you do it.<br><br>
+        Welcome to HiBeats. Where your talent is what matters.</p>
+      </div>
+      <!-- image lowered / top-aligned with text -->
+      <img src="carlota.png" alt="Carlota">
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="logo"><img src="HiBeats_Logo_Gradient.svg" alt="Logo"></div>
+    <div class="links">
+      <a href="#">Contact</a>
+      <button>Resources</button>
+      <button>Download App</button>
+    </div>
+  </footer>
+</div>
+
+<script>
+/* Feedback slider + dots (robust numeric calculation for translation) */
+const track = document.getElementById('feedbackTrack');
+const dotsContainer = document.getElementById('feedbackDots');
+const slides = document.querySelectorAll('.feedback-box');
+let current = 0;
+const total = slides.length || 1;
+
+slides.forEach((_,i)=>{
+  const dot = document.createElement('span');
+  if(i===0) dot.classList.add('active');
+  dot.addEventListener('click', ()=> goToSlide(i));
+  dotsContainer.appendChild(dot);
+});
+
+function goToSlide(i){
+  current = i;
+  const percent = (i * 100) / total; // translate as % of track width
+  track.style.transform = `translateX(-${percent}%)`;
+  [...dotsContainer.children].forEach((d,j)=> d.classList.toggle('active', j===i));
+}
+
+/* Scroll buttons: scroll to next section (works for any footer-controls.scroll) */
+document.querySelectorAll('.footer-controls .scroll').forEach(node=>{
+  node.addEventListener('click', (ev)=>{
+    const sec = ev.target.closest('section');
+    if(!sec) return;
+    let next = sec.nextElementSibling;
+    while(next && next.tagName !== 'SECTION') next = next.nextElementSibling;
+    if(next) next.scrollIntoView({behavior:'smooth'});
+  });
+});
+
+/* small paint hint for marquee (helps when custom font loads) */
+document.addEventListener('DOMContentLoaded', ()=>{
+  const mh = document.querySelector('.marquee-track');
+  if(mh){ mh.style.willChange = 'transform'; requestAnimationFrame(()=>{ mh.style.opacity = '1'; }); }
+});
+</script>
+</body>
+</html>
